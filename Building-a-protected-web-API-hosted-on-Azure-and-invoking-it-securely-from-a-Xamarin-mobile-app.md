@@ -1,5 +1,3 @@
-# Building a protected web API hosted on Azure and invoking it securely from a Xamarin mobile app
-
 This document is meant as a guide to some of the code and configuration settings that need to be implemented for this topic. It is not comprehensive, and settings may vary based on your own requirements. Use ideas presented here as applicable to your context.
 
 1. Deploying a dotnet core 3.0 web api to Azure, protected by authentication and authorization
