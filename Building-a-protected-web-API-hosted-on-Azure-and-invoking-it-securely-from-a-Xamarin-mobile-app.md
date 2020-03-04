@@ -130,7 +130,6 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
 
     1. Modify App.cs
 
-        ```
         public class App : Application
         {
             public static IPublicClientApplication PCA = null;
@@ -154,11 +153,9 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
                		.Build();
                 MainPage = new NavigationPage(new UserDetailsClient.MainPage());
             }
-        ```
 
     2. Modify MainPage.xaml.cs
 
-        ```
         async void OnSignInSignOut(object sender, EventArgs e)
         {
             ...
@@ -205,7 +202,7 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
         }
     ```
 
-    1. Mobile app interactive login screenshots
+    Mobile app interactive login screenshots
         On running the app (on device or simulator), the user is redirected to the Microsoft login page. Enter the credentials for the user created in section 1.4.1.
 
         <img src="https://github.com/dsurrao/azure-tips/blob/master/assets/signin.png" height=300px/>
