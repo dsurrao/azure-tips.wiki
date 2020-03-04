@@ -90,15 +90,13 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
    Default Directory > App registrations > <mobile app name > > API permissions > Add a permission > My APIs > <api app name>
    Choose delegated permissions, check user_impersonation permission
 
- 
-3	Configure the dotnet core API code to reference the Azure defined API
-Assume you have created a dotnet core API (same as in section 1.1), e.g., following this sample:
-https://docs.microsoft.com/en-us/aspnet/core/web-api/?view=aspnetcore-3.0
+1. Configure the dotnet core API code to reference the Azure defined API
+   Assume you have created a dotnet core API (same as in section 1.1), e.g., following this sample: https://docs.microsoft.com/en-us/aspnet/core/web-api/?view=aspnetcore-3.0
 
-3.1	Modify Startup.cs:
-
-public void ConfigureServices(IServiceCollection services)
-{
+   1.Modify Startup.cs:
+   ```
+   public void ConfigureServices(IServiceCollection services)
+   {
   	…
   	services.AddAuthentication(options => 
     	{
@@ -112,116 +110,106 @@ public void ConfigureServices(IServiceCollection services)
 
             services.AddAuthorization();
             services.AddControllers();
-}
+   }
 
-…
+   …
 
-public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-{
+   public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+   {
 	…
       	app.UseAuthentication();
-app.UseAuthorization();
+        app.UseAuthorization();
 	…
-}
-
+   }
+   ```
  
-4	Configure the Xamarin mobile app code to invoke the API
+1. Configure the Xamarin mobile app code to invoke the API
+   App sample to modify can be found here: https://github.com/Azure-Samples/active-directory-xamarin-native-v2/tree/master/1-Basic
 
-App sample to modify can be found here: 
-https://github.com/Azure-Samples/active-directory-xamarin-native-v2/tree/master/1-Basic
+   1. Modify App.cs
+   ```
+   public class App : Application
+   {
+      public static IPublicClientApplication PCA = null;
 
-4.1	Modify App.cs
+      /// <summary>
+      /// The ClientID is the Application ID found in the portal
+      /// (https://go.microsoft.com/fwlink/?linkid=2083908). 
+      /// </summary>
+      public static string ClientID = <mobile app Application ID>;
 
-public class App : Application
-{
-public static IPublicClientApplication PCA = null;
-
-     	/// <summary>
-/// The ClientID is the Application ID found in the portal
-/// (https://go.microsoft.com/fwlink/?linkid=2083908). 
-/// </summary>
-public static string ClientID = <mobile app Application ID>;
-
-    	// scope is defined in section 1.3
-    	public static string[] Scopes = 
-{ “<api app Application ID URI>/user_impersonation” };
+      // scope is defined in section 1.3
+       public static string[] Scopes = { “<api app Application ID URI>/user_impersonation” };
 
 	…
 
-	public App()
-{
-PCA = PublicClientApplicationBuilder.Create(ClientID)
+      public App()
+      {
+         PCA = PublicClientApplicationBuilder.Create(ClientID)
                		.WithRedirectUri($"msauth.com.xamarin.oauthnativeflow://auth")
                		.WithIosKeychainSecurityGroup("com.microsoft.adalcache")
                		.Build();
             MainPage = new NavigationPage(new UserDetailsClient.MainPage());
-      	}
+      }
+   ```
 
-
-4.2	Modify MainPage.xaml.cs
-
-async void OnSignInSignOut(object sender, EventArgs e)
-{
-…
-try
-      	{
-      		IAccount firstAccount = accounts.FirstOrDefault();
-authResult = await App.PCA.AcquireTokenSilent(App.Scopes, firstAccount)
+   1. Modify MainPage.xaml.cs
+   ```
+   async void OnSignInSignOut(object sender, EventArgs e)
+   {
+      ...
+      try
+      {
+         IAccount firstAccount = accounts.FirstOrDefault();
+         authResult = await App.PCA.AcquireTokenSilent(App.Scopes, firstAccount)
              			.WithAuthority("https://login.microsoftonline.com//<AD tenant id>")
-.ExecuteAsync();
-      	}
-      	catch (MsalUiRequiredException ex)
-      	{
-      		try
-            		{
-authResult = await 
-App.PCA.AcquireTokenInteractive(App.Scopes)
-.WithAuthority(
-"https://login.microsoftonline.com/<AD tenant id>")
-.WithParentActivityOrWindow(App.ParentWindow)
-.ExecuteAsync();
-            }
-		…
-}
+                                .ExecuteAsync();
+      }
+      catch (MsalUiRequiredException ex)
+      {
+         try
+         {
+            authResult = await App.PCA.AcquireTokenInteractive(App.Scopes)
+                               .WithAuthority("https://login.microsoftonline.com/<AD tenant id>")
+                               .WithParentActivityOrWindow(App.ParentWindow)
+                               .ExecuteAsync();
+         }
+	 ...
+      }
 
-…
-// The final step, invoke the API from the Xamarin app!
-public async Task<string> GetHttpContentWithTokenAsync(string token)
-{
-try
-            	{
-                	// get data from API
-               	HttpClient client = new HttpClient();
-                	var url = "<api url to get some data>";
-                	HttpRequestMessage message = 
-new HttpRequestMessage(HttpMethod.Get, url);
-message.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
-                	HttpResponseMessage response = await client.SendAsync(message);
-                	string responseString = await response.Content.ReadAsStringAsync();
+      ...
+      // The final step, invoke the API from the Xamarin app!
+      public async Task<string> GetHttpContentWithTokenAsync(string token)
+      {
+         try
+         {
+            // get data from API
+            HttpClient client = new HttpClient();
+            string url = "<api url to get some data>";
+            HttpRequestMessage message = new HttpRequestMessage(HttpMethod.Get, url);
+            message.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            HttpResponseMessage response = await client.SendAsync(message);
+            string responseString = await response.Content.ReadAsStringAsync();
 
-             return responseString;
-            }
-            catch(Exception ex)
-            {
-                	await DisplayAlert("API call failed: ", ex.Message, "Dismiss");
-                	return ex.ToString();
-            }
-}
-
+            return responseString;
+         }
+         catch(Exception ex)
+         {
+            await DisplayAlert("API call failed: ", ex.Message, "Dismiss");
+            return ex.ToString();
+         }
+      }
+   ```
  
-4.3	Mobile app interactive login screenshots
+   1. Mobile app interactive login screenshots
 
-On running the app (on device or simulator), the user is redirected to the Microsoft login page. Enter the credentials for the user created in section 1.4.1.
+      On running the app (on device or simulator), the user is redirected to the Microsoft login page. Enter the credentials for the user created in section 1.4.1.
 
-       ¬¬¬¬¬¬¬
+      Error you may receive if AD tenant settings are not correctly configured:
 
-Error you may receive if AD tenant settings are not correctly configured:
-  
-
-5	Useful links
-•	https://stackoverflow.com/questions/53526121/use-a-tenant-specific-endpoint-or-configure-the-application-to-be-multi-ten
-•	https://medium.com/@hbhhathorn/authorize-with-jwt-in-asp-net-core-3-0-web-api-542d7a10e8f5
-•	https://joonasw.net/view/using-groups-vs-using-app-roles-in-azure-ad-apps
-•	https://oauth.net/2/grant-types/implicit/
-•	https://docs.microsoft.com/en-us/aspnet/core/security/authorization/limitingidentitybyscheme?view=aspnetcore-3.0
-
+1. Useful links
+* https://stackoverflow.com/questions/53526121/use-a-tenant-specific-endpoint-or-configure-the-application-to-be-multi-ten
+* https://medium.com/@hbhhathorn/authorize-with-jwt-in-asp-net-core-3-0-web-api-542d7a10e8f5
+* https://joonasw.net/view/using-groups-vs-using-app-roles-in-azure-ad-apps
+* https://oauth.net/2/grant-types/implicit/
+* https://docs.microsoft.com/en-us/aspnet/core/security/authorization/limitingidentitybyscheme?view=aspnetcore-3.0
