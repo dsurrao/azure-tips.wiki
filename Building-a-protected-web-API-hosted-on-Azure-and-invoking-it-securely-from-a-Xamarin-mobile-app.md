@@ -94,13 +94,13 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
         Choose delegated permissions, check user_impersonation permission
 
 3. Configure the dotnet core API code to reference the Azure defined API
-   Assume you have created a dotnet core API (as in section 1.i), e.g., following this sample: https://docs.microsoft.com/en-us/aspnet/core/web-api/?view=aspnetcore-3.0
+    Assume you have created a dotnet core API (as in section 1.i), e.g., following this sample: https://docs.microsoft.com/en-us/aspnet/core/web-api/?view=aspnetcore-3.0
 
-    1. Modify Startup.cs:
-        ```
+    Modify Startup.cs:
+```
         public void ConfigureServices(IServiceCollection services)
         {
-            ...
+            
   	    services.AddAuthentication(options => 
     	    {
       	        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -114,22 +114,21 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
             services.AddAuthorization();
             services.AddControllers();
         }
-        ...  
+        
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            ...
+            
             app.UseAuthentication();
             app.UseAuthorization();
-            ....
+            
         }
-        ```
- 
+```
 4. Configure the Xamarin mobile app code to invoke the API
     App sample to modify can be found here: https://github.com/Azure-Samples/active-directory-xamarin-native-v2/tree/master/1-Basic
-
     1. Modify App.cs
 
+```
         public class App : Application
         {
             public static IPublicClientApplication PCA = null;
@@ -191,7 +190,6 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
                 message.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
                 HttpResponseMessage response = await client.SendAsync(message);
                 string responseString = await response.Content.ReadAsStringAsync();
-
                 return responseString;
              }
             catch(Exception ex)
@@ -200,19 +198,18 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
                 return ex.ToString();
             }
         }
-    ```
+```
+5. Mobile app interactive login screenshots
+    On running the app (on device or simulator), the user is redirected to the Microsoft login page. Enter the credentials for the user created in section 1.4.1.
 
-    Mobile app interactive login screenshots
-        On running the app (on device or simulator), the user is redirected to the Microsoft login page. Enter the credentials for the user created in section 1.4.1.
+    <img src="https://github.com/dsurrao/azure-tips/blob/master/assets/signin.png" height=300px/>
+    <img src="https://github.com/dsurrao/azure-tips/blob/master/assets/signin_prompt.png" height=300px/>
 
-        <img src="https://github.com/dsurrao/azure-tips/blob/master/assets/signin.png" height=300px/>
-        <img src="https://github.com/dsurrao/azure-tips/blob/master/assets/signin_prompt.png" height=300px/>
+    Error you may receive if AD tenant settings are not correctly configured:
 
-        Error you may receive if AD tenant settings are not correctly configured:
-      
-        <img src="https://github.com/dsurrao/azure-tips/blob/master/assets/tenant_token_error.png" height=300px/>
+    <img src="https://github.com/dsurrao/azure-tips/blob/master/assets/tenant_token_error.png" height=300px/>
 
-5. Useful links
+6. Useful links
 * https://stackoverflow.com/questions/53526121/use-a-tenant-specific-endpoint-or-configure-the-application-to-be-multi-ten
 * https://medium.com/@hbhhathorn/authorize-with-jwt-in-asp-net-core-3-0-web-api-542d7a10e8f5
 * https://joonasw.net/view/using-groups-vs-using-app-roles-in-azure-ad-apps
