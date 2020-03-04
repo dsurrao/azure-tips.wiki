@@ -126,7 +126,8 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
 ```
 4. Configure the Xamarin mobile app code to invoke the API
     App sample to modify can be found here: https://github.com/Azure-Samples/active-directory-xamarin-native-v2/tree/master/1-Basic
-    1. Modify App.cs
+
+Modify App.cs
 
 ```
         public class App : Application
@@ -152,9 +153,9 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
                		.Build();
                 MainPage = new NavigationPage(new UserDetailsClient.MainPage());
             }
-
-    2. Modify MainPage.xaml.cs
-
+```
+Modify MainPage.xaml.cs
+```
         async void OnSignInSignOut(object sender, EventArgs e)
         {
             ...
