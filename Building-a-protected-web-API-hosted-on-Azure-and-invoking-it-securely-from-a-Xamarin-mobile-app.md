@@ -207,9 +207,11 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
 
       On running the app (on device or simulator), the user is redirected to the Microsoft login page. Enter the credentials for the user created in section 1.4.1.
 
+      ![](https://github.com/dsurrao/azure-tips/blob/master/assets/signin.png)
+      ![](https://github.com/dsurrao/azure-tips/blob/master/assets/signin_prompt.png)
       
-
       Error you may receive if AD tenant settings are not correctly configured:
+      ![](https://github.com/dsurrao/azure-tips/blob/master/assets/tenant_token_error.png)
 
 1. Useful links
 * https://stackoverflow.com/questions/53526121/use-a-tenant-specific-endpoint-or-configure-the-application-to-be-multi-ten
