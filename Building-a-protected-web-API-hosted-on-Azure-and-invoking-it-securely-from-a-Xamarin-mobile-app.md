@@ -200,7 +200,7 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
         }
 ```
 5. Mobile app interactive login screenshots
-    On running the app (on device or simulator), the user is redirected to the Microsoft login page. Enter the credentials for the user created in section 1.4.1.
+    On running the app (on device or simulator), the user is redirected to the Microsoft login page. Enter the credentials for the user created in section 1.iv.a
 
     <img src="https://github.com/dsurrao/azure-tips/blob/master/assets/signin.png" height=300px/>
     <img src="https://github.com/dsurrao/azure-tips/blob/master/assets/signin_prompt.png" height=300px/>
