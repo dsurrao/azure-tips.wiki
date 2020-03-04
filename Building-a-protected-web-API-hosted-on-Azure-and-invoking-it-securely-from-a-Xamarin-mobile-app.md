@@ -23,6 +23,7 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
 
       Azure Active Directory (Default Directory) > App registrations > <api app name> > Manifest
       Edit appRoles to create your custom roles, e.g.,
+      ```
       "appRoles": [
          {
             "allowedMemberTypes": [
@@ -37,6 +38,7 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
             "value": " Physician "
          }
       ]
+      ```
 
       This role will now appear when adding a new user to the AD app in the steps below.
 
@@ -62,7 +64,7 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
 
    1. Configure your code
       From your API controller code, you can now control access to resources using an annotation like this: 
-      [Authorize(Roles = "Physician")]
+      `[Authorize(Roles = "Physician")]`
  
 1. Configuring Azure settings for a Xamarin mobile app to invoke the web API
    A Xamarin project to modify and test your web api (includes interactive authentication step with AD): https://github.com/Azure-Samples/active-directory-xamarin-native-v2/tree/master/1-Basic
@@ -204,6 +206,8 @@ https://docs.microsoft.com/en-us/azure/app-service/configure-authentication-prov
    1. Mobile app interactive login screenshots
 
       On running the app (on device or simulator), the user is redirected to the Microsoft login page. Enter the credentials for the user created in section 1.4.1.
+
+      
 
       Error you may receive if AD tenant settings are not correctly configured:
 
